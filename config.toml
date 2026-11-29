@@ -1,0 +1,41 @@
+# ───────────── Le mod ─────────────
+[mod]
+version = "0.1.0"
+
+# ───────────── Le village ─────────────
+# Les fichiers .nbt vont dans nbt/village/<dossier>/
+[village]
+actif = true
+# Villages de base retirés. Retire un nom de la liste pour garder ce village-là.
+remplace = ["village_plains", "village_desert", "village_savanna", "village_snowy", "village_taiga"]
+# Biomes où ton village apparaît. Vide = les biomes des villages remplacés.
+biomes = []
+# Longueur maximale d'une suite de pièces (1 à 20) : plus grand = village plus grand
+taille = 6
+# Chemins qui ne doivent PAS se déformer avec le terrain (ex. : avec charrette).
+# Nom du fichier sans .nbt
+chemins_rigides = []
+
+# Chance de chaque pièce (1 si non indiqué). Plus grand = plus fréquent.
+[village.poids]
+# maison_simple = 5
+# forge = 1
+# rue_droite = 4
+# rue_charrette = 1
+
+# ───────────── Tes autres structures ─────────────
+# Les fichiers .nbt vont dans nbt/structures/. Un bloc [[structure]] par fichier.
+#
+# Faire apparaître une structure en plus :
+# [[structure]]
+# fichier = "tour.nbt"
+# mode = "spawn"
+# biomes = ["minecraft:plains", "minecraft:forest"]
+# espacement = 24      # distance moyenne entre deux, en chunks
+# separation = 8       # distance minimale, plus petite que l'espacement
+#
+# Remplacer une structure du jeu :
+# [[structure]]
+# fichier = "mon_igloo.nbt"
+# mode = "remplacer"
+# cible = "igloo"      # voir la liste dans le README
