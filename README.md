@@ -71,7 +71,7 @@ Si ton chemin est posé sur l'herbe au lieu d'être incrusté, il remplacera qua
 
 ### Pièges
 
-- Les chemins suivent le relief colonne par colonne : une charrette peut se déformer sur une pente. Ajoute son nom dans `chemins_rigides`.
+- Les chemins suivent le relief colonne par colonne : une charrette peut se déformer sur une pente. Laisse `chemins_rigides` vide : un chemin rigide risque de se retrouver un bloc trop haut.
 - Si un bâtiment dépasse devant son bloc E (toit, escalier), le bloc E doit être tout au bord de la zone enregistrée, sinon la pièce ne se pose pas.
 - Il faut assez de place de chaque côté : deux pièces ne peuvent pas se chevaucher.
 - N'enregistre pas les lignes rouges de ton terrain de construction.
@@ -85,6 +85,12 @@ Si ton chemin est posé sur l'herbe au lieu d'être incrusté, il remplacera qua
 4. Copie-le dans le bon dossier de `nbt/`.
 
 Astuce : active « Afficher les blocs invisibles ». L'air enregistré creuse le terrain ; remplace par `structure_void` là où le terrain doit rester.
+
+## Butin des coffres
+
+Dans `config.toml`, ajoute un bloc `[butin.NOM]` pour le fichier `NOM.nbt` (exemples à la fin du fichier).
+Pose tes coffres ou tonneaux avant d'enregistrer ; rien d'autre à faire.
+Les noms d'objets sont ceux de `/give`. Le butin se génère à la première ouverture, dans les nouveaux chunks.
 
 ## Autres structures
 

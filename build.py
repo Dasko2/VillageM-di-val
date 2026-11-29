@@ -8,6 +8,8 @@ import zipfile
 import zlib
 from pathlib import Path
 
+from nbt_butin import set_loot_table
+
 NS = "village_medieval"
 ROOT = Path(__file__).parent
 POOLS = ["centre", "chemins", "fin_chemins", "batiments", "decorations"]
@@ -29,6 +31,8 @@ TARGETS = {
 }
 
 files: dict[str, bytes] = {}
+loot: dict[str, dict] = {}  # [butin.<nom du nbt>] de config.toml
+used_loot: set[str] = set()
 
 
 def fail(message):
@@ -51,7 +55,54 @@ def add_template(source, name):
     path = f"data/{NS}/structure/{name}.nbt"
     if path in files:
         fail(f"deux fichiers donnent le même nom : {name}")
-    files[path] = source.read_bytes()
+    data = source.read_bytes()
+    if source.stem in loot:
+        table = clean(source.stem)
+        data, count = set_loot_table(data, f"{NS}:chests/{table}")
+        if count:
+            add_loot_table(source.stem, table)
+            used_loot.add(source.stem)
+        else:
+            print(f"Attention : [butin.{source.stem}] mais aucun coffre ni tonneau dans {source.name}")
+            used_loot.add(source.stem)
+    files[path] = data
+
+
+def number(value, what):
+    """3 donne toujours 3 ; [2, 5] donne un nombre au hasard entre 2 et 5."""
+    if isinstance(value, int) and value >= 0:
+        return value
+    if (isinstance(value, list) and len(value) == 2
+            and all(isinstance(v, int) for v in value) and 0 <= value[0] <= value[1]):
+        return {"type": "minecraft:uniform", "min": value[0], "max": value[1]}
+    fail(f"{what} : écris un nombre (3) ou un intervalle ([2, 5])")
+
+
+def add_loot_table(key, table):
+    settings = loot[key]
+    entries = []
+    for item in settings.get("objets", []):
+        weight = item.get("poids", 1)
+        if not isinstance(weight, int) or weight < 1:
+            fail(f"[butin.{key}] : « poids » doit être un entier d'au moins 1")
+        if "objet" not in item:
+            fail(f"[butin.{key}] : chaque ligne doit avoir « objet »")
+        if item["objet"] == "rien":
+            entries.append({"type": "minecraft:empty", "weight": weight})
+            continue
+        name = item["objet"] if ":" in item["objet"] else f"minecraft:{item['objet']}"
+        entry = {"type": "minecraft:item", "name": name, "weight": weight}
+        if "quantite" in item:
+            entry["modifier"] = {"type": "minecraft:set_count",
+                                 "count": number(item["quantite"], f"[butin.{key}] quantite")}
+        entries.append(entry)
+    if not entries:
+        fail(f"[butin.{key}] : la liste « objets » est vide")
+    put(f"data/{NS}/loot_table/chests/{table}.json", {
+        "type": "minecraft:chest",
+        "pools": [{"rolls": number(settings.get("tirages", [3, 6]), f"[butin.{key}] tirages"),
+                   "entries": entries}],
+    })
 
 
 def element(location, projection, weight):
@@ -198,8 +249,11 @@ def main():
     with open(ROOT / "config.toml", "rb") as handle:
         config = tomllib.load(handle)
     version = config.get("mod", {}).get("version", "0.1.0")
+    loot.update(config.get("butin", {}))
     build_village(config)
     build_structures(config)
+    for key in sorted(set(loot) - used_loot):
+        print(f"Attention : [butin.{key}] ne correspond à aucun .nbt utilisé")
 
     files["sunrise-mod.toml"] = "\n".join([
         f'id = "{NS}"',

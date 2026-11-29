@@ -39,3 +39,29 @@ chemins_rigides = []
 # fichier = "mon_igloo.nbt"
 # mode = "remplacer"
 # cible = "igloo"      # voir la liste dans le README
+
+# ───────────── Butin des coffres ─────────────
+# Un bloc [butin.NOM] par fichier NOM.nbt. Tous les coffres, coffres piégés et
+# tonneaux de ce .nbt tirent leur contenu au hasard dans cette liste
+# (ce que tu avais mis dedans est remplacé). Sans bloc, le contenu reste tel quel.
+#   tirages  : nombre de tirages, 4 ou [min, max]
+#   poids    : plus grand = plus fréquent
+#   quantite : 1 si absent, 3 ou [min, max]
+#   objet = "rien" : tirage vide
+
+[butin.forge]
+tirages = [3, 6]
+objets = [
+  { objet = "iron_ingot",   poids = 10, quantite = [1, 5] },
+  { objet = "coal",         poids = 10, quantite = [2, 8] },
+  { objet = "iron_pickaxe", poids = 3 },
+  { objet = "diamond",      poids = 1,  quantite = [1, 2] },
+]
+
+[butin.maison]
+tirages = [2, 4]
+objets = [
+  { objet = "bread", poids = 10, quantite = [1, 4] },
+  { objet = "apple", poids = 8,  quantite = [1, 3] },
+  { objet = "rien",  poids = 5 },
+]
