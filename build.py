@@ -8,7 +8,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from nbt_butin import add_villager, set_loot_table
+from nbt_butin import add_villager, raise_box, set_loot_table
 
 NS = "village_medieval"
 ROOT = Path(__file__).parent
@@ -128,7 +128,7 @@ def pool(name, elements, fallback="minecraft:empty"):
         {"fallback": fallback, "elements": elements})
 
 
-def structure(name, start_pool, size, biomes):
+def structure(name, start_pool, size, biomes, reach=80):
     put(f"data/{NS}/tags/worldgen/biome/has/{name}.json", {"values": biomes})
     put(f"data/{NS}/worldgen/structure/{name}.json", {
         "type": "minecraft:jigsaw",
@@ -140,7 +140,7 @@ def structure(name, start_pool, size, biomes):
         "size": size,
         "start_height": {"absolute": 0},
         "project_start_to_heightmap": "WORLD_SURFACE_WG",
-        "max_distance_from_center": 80,
+        "max_distance_from_center": reach,
         "use_expansion_hack": False,
     })
 
@@ -181,6 +181,9 @@ def build_village(config):
             location = f"village/{name}/{piece}"
             add_template(source, location)
             is_path = name in ("chemins", "fin_chemins") and source.stem not in rigid_paths
+            if is_path:
+                path = f"data/{NS}/structure/{location}.nbt"
+                files[path] = raise_box(files[path], 12)
             weight = int(weights.get(source.stem, 1))
             if not 1 <= weight <= 150:
                 fail(f"poids de « {source.stem} » : entre 1 et 150")
@@ -202,7 +205,10 @@ def build_village(config):
     size = village.get("taille", 6)
     if not 1 <= size <= 20:
         fail("taille : entre 1 et 20")
-    structure("village", f"{NS}:village/centre", size, biomes)
+    reach = village.get("rayon", 80)
+    if not 16 <= reach <= 116:
+        fail("rayon : entre 16 et 116")
+    structure("village", f"{NS}:village/centre", size, biomes, reach)
     add_to_set("villages", "village")
     for target in replaced:
         remove_vanilla(target)

@@ -131,3 +131,19 @@ def add_villager(raw):
     root[b"entities"] = (9, (10, [*others, entity]))
     output = bytes([data[0]]) + _write(8, name) + _write(data[0], root)
     return gzip.compress(output, mtime=0), (x, y, z)
+
+
+# ───────────── Boîte des chemins ─────────────
+def raise_box(raw, height):
+    """Agrandit vers le haut la zone réservée par une pièce, sans ajouter de bloc.
+
+    Un chemin d'un bloc de haut ne « voit » pas une maison posée un peu plus haut
+    sur une pente, et la traverse.
+    """
+    data = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
+    name, pos = _read(data, 1, 8)
+    root, _ = _read(data, pos, data[0])
+    size = root[b"size"][1][1]
+    size[1] = struct.pack(">i", max(height, struct.unpack(">i", size[1])[0]))
+    output = bytes([data[0]]) + _write(8, name) + _write(data[0], root)
+    return gzip.compress(output, mtime=0)
