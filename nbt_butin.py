@@ -147,3 +147,70 @@ def raise_box(raw, height):
     size[1] = struct.pack(">i", max(height, struct.unpack(">i", size[1])[0]))
     output = bytes([data[0]]) + _write(8, name) + _write(data[0], root)
     return gzip.compress(output, mtime=0)
+
+
+# ───────────── Chemins continus ─────────────
+def fill_path(raw):
+    """Bouche les trous d'herbe au milieu des chemins (bande de 3 blocs).
+
+    La bande relie chaque puzzle d'entrée ou de sortie au centre de la pièce.
+    Les bords restent comme ils ont été construits.
+    """
+    data = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
+    name, pos = _read(data, 1, 8)
+    root, _ = _read(data, pos, data[0])
+    palette = root[b"palette"][1][1]
+    blocks = root[b"blocks"][1][1]
+    size_x, _, size_z = (struct.unpack(">i", v)[0] for v in root[b"size"][1][1])
+    names = [state[b"id"][1] for state in palette]
+    ground = {}
+    for block in blocks:
+        x, y, z = (struct.unpack(">i", v)[0] for v in block[b"pos"][1][1])
+        if y == 0:
+            ground[x, z] = block
+
+    core = set()
+    for (x, z), block in ground.items():
+        if names[struct.unpack(">i", block[b"state"][1])[0]] != b"minecraft:jigsaw":
+            continue
+        if block[b"nbt"][1][b"name"][1] not in (b"village:entree", b"village:sortie"):
+            continue
+        cx, cz = (size_x - 1) // 2, (size_z - 1) // 2
+        if z in (0, size_z - 1):  # bord nord ou sud : on avance en z, puis en x
+            line = [(x, i) for i in range(min(z, cz), max(z, cz) + 1)]
+            line += [(i, cz) for i in range(min(x, cx), max(x, cx) + 1)]
+        else:
+            line = [(i, z) for i in range(min(x, cx), max(x, cx) + 1)]
+            line += [(cx, i) for i in range(min(z, cz), max(z, cz) + 1)]
+        core |= {(i + dx, j + dz) for i, j in line for dx in (-1, 0, 1) for dz in (-1, 0, 1)}
+
+    def material(x, z):
+        draw = (x * 7 + z * 13 + x * z) % 10
+        return (b"minecraft:dirt_path" if draw < 6 else
+                b"minecraft:coarse_dirt" if draw < 9 else b"minecraft:rooted_dirt")
+
+    def state_of(block_id):
+        for index, state in enumerate(palette):
+            if state[b"id"][1] == block_id and b"properties" not in state:
+                return struct.pack(">i", index)
+        palette.append({b"id": (8, block_id)})
+        names.append(block_id)
+        return struct.pack(">i", len(palette) - 1)
+
+    for x, z in sorted(core):
+        if not (0 <= x < size_x and 0 <= z < size_z):
+            continue
+        block = ground.get((x, z))
+        if block is None:
+            blocks.append({b"pos": (9, (3, [struct.pack(">i", v) for v in (x, 0, z)])),
+                           b"state": (3, state_of(material(x, z)))})
+            continue
+        current = names[struct.unpack(">i", block[b"state"][1])[0]]
+        if current == b"minecraft:grass_block":
+            block[b"state"] = (3, state_of(material(x, z)))
+        elif current == b"minecraft:jigsaw":
+            final = block[b"nbt"][1][b"final_state"][1]
+            if final in (b"minecraft:grass_block", b"minecraft:air"):
+                block[b"nbt"][1][b"final_state"] = (8, material(x, z))
+    output = bytes([data[0]]) + _write(8, name) + _write(data[0], root)
+    return gzip.compress(output, mtime=0)

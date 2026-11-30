@@ -1,6 +1,6 @@
 # ───────────── Le mod ─────────────
 [mod]
-version = "0.7.0"
+version = "0.8.0"
 
 # ───────────── Le village ─────────────
 # Les fichiers .nbt vont dans nbt/village/<dossier>/
@@ -12,15 +12,17 @@ remplace = ["village_plains", "village_desert", "village_savanna", "village_snow
 # Le désert n'y est pas : son village de base est retiré et rien ne le remplace.
 biomes = ["minecraft:plains", "minecraft:savanna", "minecraft:snowy_plains", "minecraft:taiga"]
 # Longueur maximale d'une suite de pièces (1 à 20) : plus grand = village plus grand
-taille = 4
+taille = 5
 # Distance maximale en blocs entre le centre et le bord du village (16 à 116)
-rayon = 56
+rayon = 64
+# Bouche les trous d'herbe au milieu des routes (false = tes chemins tels quels)
+chemins_continus = true
 # Chemins qui ne doivent PAS se déformer avec le terrain (ex. : avec charrette).
 # Nom du fichier sans .nbt
 chemins_rigides = []
 
 # Emplacements laissés vides (donne de l'air au village, comme dans le jeu). 0 = aucun.
-emplacements_vides = 20
+emplacements_vides = 16
 
 # Bâtiments qui apparaissent avec un villageois (nom du fichier sans .nbt)
 villageois = ["maison", "maison_2", "maison_3", "auberge", "eglise", "forge", "tailleur_pierre", "stand_tir"]
@@ -29,12 +31,12 @@ villageois = ["maison", "maison_2", "maison_3", "auberge", "eglise", "forge", "t
 # Réglé d'après les proportions du village de plaine du jeu.
 [village.poids]
 # Bâtiments
-maison = 8
-maison_2 = 8     # tes prochaines maisons : nomme-les maison_2 et maison_3
-maison_3 = 8
-auberge = 3
+maison = 24
+maison_2 = 24    # tes prochaines maisons : nomme-les maison_2 et maison_3
+maison_3 = 24
+auberge = 6
 stand_tir = 2
-tailleur_pierre = 2
+tailleur_pierre = 4
 forge = 2
 eglise = 2
 # Chemins

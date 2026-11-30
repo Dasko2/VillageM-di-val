@@ -8,7 +8,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from nbt_butin import add_villager, raise_box, set_loot_table
+from nbt_butin import add_villager, fill_path, raise_box, set_loot_table
 
 NS = "village_medieval"
 ROOT = Path(__file__).parent
@@ -181,6 +181,9 @@ def build_village(config):
             location = f"village/{name}/{piece}"
             add_template(source, location)
             is_path = name in ("chemins", "fin_chemins") and source.stem not in rigid_paths
+            if name in ("centre", "chemins", "fin_chemins") and village.get("chemins_continus", True):
+                path = f"data/{NS}/structure/{location}.nbt"
+                files[path] = fill_path(files[path])
             if is_path:
                 path = f"data/{NS}/structure/{location}.nbt"
                 files[path] = raise_box(files[path], 12)
