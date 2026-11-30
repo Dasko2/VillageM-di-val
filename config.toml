@@ -1,6 +1,6 @@
 # ───────────── Le mod ─────────────
 [mod]
-version = "0.8.0"
+version = "0.9.0"
 
 # ───────────── Le village ─────────────
 # Les fichiers .nbt vont dans nbt/village/<dossier>/
@@ -25,15 +25,16 @@ chemins_rigides = []
 emplacements_vides = 16
 
 # Bâtiments qui apparaissent avec un villageois (nom du fichier sans .nbt)
-villageois = ["maison", "maison_2", "maison_3", "auberge", "eglise", "forge", "tailleur_pierre", "stand_tir"]
+villageois = ["maison", "maison_2", "maison_3", "teinture", "auberge", "eglise", "forge", "tailleur_pierre", "stand_tir"]
 
 # Chance de chaque pièce (1 si non indiqué). Plus grand = plus fréquent.
 # Réglé d'après les proportions du village de plaine du jeu.
 [village.poids]
 # Bâtiments
 maison = 24
-maison_2 = 24    # tes prochaines maisons : nomme-les maison_2 et maison_3
+maison_2 = 24
 maison_3 = 24
+teinture = 4
 auberge = 6
 stand_tir = 2
 tailleur_pierre = 4
@@ -88,6 +89,36 @@ objets = [
   { objet = "bread", poids = 10, quantite = [1, 4] },
   { objet = "apple", poids = 8,  quantite = [1, 3] },
   { objet = "rien",  poids = 5 },
+]
+
+[butin.maison_2]
+tirages = [2, 4]
+objets = [
+  { objet = "bread", poids = 10, quantite = [1, 4] },
+  { objet = "apple", poids = 8,  quantite = [1, 3] },
+  { objet = "rien",  poids = 5 },
+]
+
+[butin.maison_3]
+tirages = [2, 4]
+objets = [
+  { objet = "bread", poids = 10, quantite = [1, 4] },
+  { objet = "apple", poids = 8,  quantite = [1, 3] },
+  { objet = "rien",  poids = 5 },
+]
+
+[butin.teinture]
+tirages = [3, 6]
+objets = [
+  { objet = "white_wool", poids = 8, quantite = [2, 8] },
+  { objet = "string", poids = 8, quantite = [2, 6] },
+  { objet = "red_dye", poids = 6, quantite = [1, 4] },
+  { objet = "blue_dye", poids = 6, quantite = [1, 4] },
+  { objet = "yellow_dye", poids = 6, quantite = [1, 4] },
+  { objet = "green_dye", poids = 4, quantite = [1, 3] },
+  { objet = "purple_dye", poids = 2, quantite = [1, 2] },
+  { objet = "emerald", poids = 1 },
+  { objet = "rien", poids = 3 },
 ]
 
 [butin.eglise]
