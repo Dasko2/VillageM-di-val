@@ -214,3 +214,37 @@ def fill_path(raw):
                 block[b"nbt"][1][b"final_state"] = (8, material(x, z))
     output = bytes([data[0]]) + _write(8, name) + _write(data[0], root)
     return gzip.compress(output, mtime=0)
+
+
+# ───────────── Hauteur des bâtiments ─────────────
+def lower_door(raw):
+    """Descend le bloc puzzle `village:porte` d'une couche (de y=1 à y=0).
+
+    Le bloc puzzle d'un bâtiment est accroché à celui du chemin, qui est dans la
+    couche du sol. En le descendant, tout le bâtiment remonte d'une couche et son
+    sol est posé SUR l'herbe au lieu de la remplacer. Rien d'autre ne bouge.
+    Renvoie (nouveau fichier, True si un bloc a été descendu).
+    """
+    data = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
+    name, pos = _read(data, 1, 8)
+    root, _ = _read(data, pos, data[0])
+    blocks = root[b"blocks"][1][1]
+    palette = root[b"palette"][1][1]
+    names = [state[b"id"][1] for state in palette]
+    at = {}
+    for block in blocks:
+        at[tuple(struct.unpack(">i", v)[0] for v in block[b"pos"][1][1])] = block
+    moved = False
+    for (x, y, z), block in list(at.items()):
+        if y != 1 or names[struct.unpack(">i", block[b"state"][1])[0]] != b"minecraft:jigsaw":
+            continue
+        if block[b"nbt"][1][b"name"][1] != b"village:porte":
+            continue
+        below = at.get((x, 0, z))
+        if below is not None:
+            blocks.remove(below)
+        block[b"pos"] = (9, (3, [struct.pack(">i", v) for v in (x, 0, z)]))
+        block[b"nbt"][1][b"final_state"] = (8, b"minecraft:dirt_path")
+        moved = True
+    output = bytes([data[0]]) + _write(8, name) + _write(data[0], root)
+    return gzip.compress(output, mtime=0), moved

@@ -8,7 +8,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from nbt_butin import add_villager, fill_path, raise_box, set_loot_table
+from nbt_butin import add_villager, fill_path, lower_door, raise_box, set_loot_table
 
 NS = "village_medieval"
 ROOT = Path(__file__).parent
@@ -72,6 +72,10 @@ def add_template(source, name):
             print(f"Villageois dans {source.name} en {spot}")
         else:
             print(f"Attention : pas de place pour un villageois dans {source.name}")
+    if source.parent.name == "batiments":
+        data, moved = lower_door(data)
+        if not moved:
+            print(f"Attention : pas de bloc village:porte à y=1 dans {source.name}")
     files[path] = data
 
 
