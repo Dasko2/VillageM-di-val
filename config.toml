@@ -1,6 +1,6 @@
 # ───────────── Le mod ─────────────
 [mod]
-version = "0.2.0"
+version = "0.3.0"
 
 # ───────────── Le village ─────────────
 # Les fichiers .nbt vont dans nbt/village/<dossier>/
@@ -17,12 +17,28 @@ taille = 6
 # Nom du fichier sans .nbt
 chemins_rigides = []
 
+# Emplacements laissés vides (donne de l'air au village, comme dans le jeu). 0 = aucun.
+emplacements_vides = 8
+
 # Chance de chaque pièce (1 si non indiqué). Plus grand = plus fréquent.
+# Réglé d'après les proportions du village de plaine du jeu.
 [village.poids]
-# maison_simple = 5
-# forge = 1
-# rue_droite = 4
-# rue_charrette = 1
+# Bâtiments
+maison = 25
+maison_2 = 25    # tes prochaines maisons : nomme-les maison_2 et maison_3
+maison_3 = 25
+auberge = 4
+stand_tir = 3
+tailleur_pierre = 2
+forge = 2
+eglise = 2
+# Chemins
+chemin_droit = 24
+croisement = 6
+te = 4
+virage_gauche = 3
+virage_droite = 3
+chemin_charette = 2   # rare, comme les bottes de foin
 
 # ───────────── Tes autres structures ─────────────
 # Les fichiers .nbt vont dans nbt/structures/. Un bloc [[structure]] par fichier.

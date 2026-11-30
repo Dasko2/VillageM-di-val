@@ -179,6 +179,10 @@ def build_village(config):
                 fail(f"poids de « {source.stem} » : entre 1 et 150")
             elements.append(element(f"{NS}:{location}",
                                     "terrain_matching" if is_path else "rigid", weight))
+        empty = village.get("emplacements_vides", 0)
+        if name == "batiments" and elements and empty:
+            elements.append({"weight": empty,
+                             "element": {"element_type": "minecraft:empty_pool_element"}})
         fallback = f"{NS}:village/fin_chemins" if name == "chemins" else "minecraft:empty"
         pool(f"village/{name}", elements, fallback)
 
