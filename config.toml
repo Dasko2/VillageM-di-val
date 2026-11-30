@@ -1,6 +1,6 @@
 # ───────────── Le mod ─────────────
 [mod]
-version = "0.5.0"
+version = "0.6.0"
 
 # ───────────── Le village ─────────────
 # Les fichiers .nbt vont dans nbt/village/<dossier>/
@@ -21,7 +21,7 @@ chemins_rigides = []
 emplacements_vides = 8
 
 # Bâtiments qui apparaissent avec un villageois (nom du fichier sans .nbt)
-villageois = ["maison", "maison_2", "maison_3", "auberge", "eglise", "forge", "tailleur_pierre"]
+villageois = ["maison", "maison_2", "maison_3", "auberge", "eglise", "forge", "tailleur_pierre", "stand_tir"]
 
 # Chance de chaque pièce (1 si non indiqué). Plus grand = plus fréquent.
 # Réglé d'après les proportions du village de plaine du jeu.

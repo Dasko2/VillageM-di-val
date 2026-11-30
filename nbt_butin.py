@@ -73,10 +73,13 @@ def set_loot_table(raw, table):
 # ───────────── Villageois ─────────────
 BAD_FLOOR = ("air", "fence", "wall", "slab", "trapdoor", "carpet", "leaves", "water", "lava",
              "magma", "campfire", "cactus", "jigsaw", "bed", "door", "pane", "lantern", "chain")
+WORKSTATIONS = ("fletching_table", "smithing_table", "cartography_table", "grindstone", "composter",
+                "lectern", "loom", "barrel", "smoker", "blast_furnace", "stonecutter", "cauldron",
+                "water_cauldron", "brewing_stand")
 
 
 def add_villager(raw):
-    """Ajoute un villageois à l'intérieur. Renvoie (fichier, position ou None).
+    """Ajoute un villageois à l'intérieur, ou près du bloc de métier. Renvoie (fichier, position ou None).
 
     Cherche deux blocs d'air sur un sol, sous un toit et entourés de murs.
     """
@@ -108,6 +111,14 @@ def add_villager(raw):
         and any(full((x, above, z)) for above in range(y + 2, size_y))
         and enclosed(x, y, z)
     ]
+    if not spots:  # bâtiment en plein air : à côté du bloc de métier
+        spots = [
+            (x + dx, y, z + dz)
+            for (x, y, z), block in cells.items() if block in WORKSTATIONS
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))
+            if cells.get((x + dx, y, z + dz)) == "air" and cells.get((x + dx, y + 1, z + dz)) == "air"
+            and not any(word in cells.get((x + dx, y - 1, z + dz), "air") for word in BAD_FLOOR)
+        ]
     if not spots:
         return raw, None
     x, y, z = min(spots, key=lambda s: (s[1], abs(s[0] - size_x / 2) + abs(s[2] - size_z / 2), s))
