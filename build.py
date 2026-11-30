@@ -8,7 +8,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-from nbt_butin import set_loot_table
+from nbt_butin import add_villager, set_loot_table
 
 NS = "village_medieval"
 ROOT = Path(__file__).parent
@@ -33,6 +33,7 @@ TARGETS = {
 files: dict[str, bytes] = {}
 loot: dict[str, dict] = {}  # [butin.<nom du nbt>] de config.toml
 used_loot: set[str] = set()
+inhabited: set[str] = set()  # [village] villageois de config.toml
 
 
 def fail(message):
@@ -65,6 +66,12 @@ def add_template(source, name):
         else:
             print(f"Attention : [butin.{source.stem}] mais aucun coffre ni tonneau dans {source.name}")
             used_loot.add(source.stem)
+    if source.stem in inhabited and source.parent.name == "batiments":
+        data, spot = add_villager(data)
+        if spot:
+            print(f"Villageois dans {source.name} en {spot}")
+        else:
+            print(f"Attention : pas de place pour un villageois dans {source.name}")
     files[path] = data
 
 
@@ -254,6 +261,7 @@ def main():
         config = tomllib.load(handle)
     version = config.get("mod", {}).get("version", "0.1.0")
     loot.update(config.get("butin", {}))
+    inhabited.update(config.get("village", {}).get("villageois", []))
     build_village(config)
     build_structures(config)
     for key in sorted(set(loot) - used_loot):

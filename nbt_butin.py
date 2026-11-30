@@ -68,3 +68,55 @@ def set_loot_table(raw, table):
         changed += 1
     output = bytes([data[0]]) + _write(8, name) + _write(data[0], root)
     return gzip.compress(output, mtime=0), changed
+
+
+# ───────────── Villageois ─────────────
+BAD_FLOOR = ("air", "fence", "wall", "slab", "trapdoor", "carpet", "leaves", "water", "lava",
+             "magma", "campfire", "cactus", "jigsaw", "bed", "door", "pane", "lantern", "chain")
+
+
+def add_villager(raw):
+    """Ajoute un villageois à l'intérieur. Renvoie (fichier, position ou None).
+
+    Cherche deux blocs d'air sur un sol, sous un toit et entourés de murs.
+    """
+    data = gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
+    name, pos = _read(data, 1, 8)
+    root, _ = _read(data, pos, data[0])
+    palette = [state[b"id"][1].decode().removeprefix("minecraft:")
+               for state in root[b"palette"][1][1]]
+    cells = {}
+    for block in root[b"blocks"][1][1]:
+        at = tuple(struct.unpack(">i", v)[0] for v in block[b"pos"][1][1])
+        cells[at] = palette[struct.unpack(">i", block[b"state"][1])[0]]
+    size_x, size_y, size_z = (struct.unpack(">i", v)[0] for v in root[b"size"][1][1])
+
+    def full(at):
+        return cells.get(at, "air") not in ("air", "structure_void")
+
+    def enclosed(x, y, z):
+        return all(
+            any(full((x + dx * i, y, z + dz * i)) or full((x + dx * i, y + 1, z + dz * i))
+                for i in range(1, max(size_x, size_z)))
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))
+        )
+
+    spots = [
+        (x, y, z) for (x, y, z), block in cells.items()
+        if block == "air" and cells.get((x, y + 1, z)) == "air"
+        and not any(word in cells.get((x, y - 1, z), "air") for word in BAD_FLOOR)
+        and any(full((x, above, z)) for above in range(y + 2, size_y))
+        and enclosed(x, y, z)
+    ]
+    if not spots:
+        return raw, None
+    x, y, z = min(spots, key=lambda s: (s[1], abs(s[0] - size_x / 2) + abs(s[2] - size_z / 2), s))
+    entity = {
+        b"pos": (9, (6, [struct.pack(">d", v) for v in (x + 0.5, float(y), z + 0.5)])),
+        b"blockPos": (9, (3, [struct.pack(">i", v) for v in (x, y, z)])),
+        b"nbt": (10, {b"id": (8, b"minecraft:villager")}),
+    }
+    others = root[b"entities"][1][1] if b"entities" in root else []
+    root[b"entities"] = (9, (10, [*others, entity]))
+    output = bytes([data[0]]) + _write(8, name) + _write(data[0], root)
+    return gzip.compress(output, mtime=0), (x, y, z)
