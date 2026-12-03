@@ -52,21 +52,15 @@ chemin_charette = 2   # rare, comme les bottes de foin
 # Les .nbt vont dans nbt/montagne/ (entree, galeries_1arche, carrefour, galeries_2arches, ...)
 [montagne]
 actif = true
-# Biomes où elles apparaissent. La montagne se forme autour des galeries, donc pas besoin
-# d'un biome de montagne. Vide = la liste par défaut de build.py.
-biomes = ["minecraft:plains", "minecraft:meadow", "minecraft:forest", "minecraft:taiga",
-          "minecraft:snowy_plains", "minecraft:savanna", "minecraft:windswept_hills"]
-# Taille de la montagne autour des galeries : environ taille/2 blocs de plus que les galeries.
-# 0 = pas de montagne (galeries seules). Plus petit = montagne plus petite (4 à 40).
-relief_taille = 16
-# Adoucit la pente (1 à 200) : plus grand = flancs plus larges et plus doux
-relief_douceur = 30
-# Longueur maximale de la suite de pièces (1 à 20)
-taille = 8
+# Les vraies montagnes du jeu : les galeries y sont creusées dans la roche.
+biomes = ["minecraft:jagged_peaks", "minecraft:frozen_peaks", "minecraft:stony_peaks",
+          "minecraft:snowy_slopes", "minecraft:grove", "minecraft:windswept_hills"]
+# Longueur maximale de la suite de pièces (1 à 20). Petit = reste dans la montagne.
+taille = 6
 # Distance maximale en blocs entre l'entrée et le bout des galeries (16 à 116)
-rayon = 80
+rayon = 48
 # De combien l'entrée est enfoncée sous la surface au point de départ (0 à 40)
-enfoncement = 0
+enfoncement = 3
 # Distance moyenne entre deux galeries, en chunks, et distance minimale (plus petite)
 espacement = 24
 separation = 8
