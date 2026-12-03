@@ -19,7 +19,7 @@ MONTAGNE_POOLS = {
     "entree": ["entree"],
     "acces": ["galeries_1arche"],
     "carrefour": ["carrefour"],
-    "galeries": ["galeries_2arches", "galeries_2arches_trou"],
+    "galeries": ["galeries_2arches", "galeries_2arches_trou", "galeries_milieu"],
 }
 MONTAGNE_BIOMES = [
     "minecraft:plains", "minecraft:meadow", "minecraft:forest", "minecraft:taiga",

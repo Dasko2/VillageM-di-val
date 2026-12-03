@@ -32,10 +32,12 @@ Dossier `nbt/montagne/`, réglages dans `[montagne]` de `config.toml`. Test : `/
 | `galeries_1arche.nbt` | relie l'entrée au carrefour (2 puzzles) | `village_medieval:montagne/carrefour` |
 | `carrefour.nbt` | 4 sorties | `.../galeries` (et `minecraft:empty` côté 1 arche) |
 | `galeries_2arches.nbt`, `galeries_2arches_trou.nbt` | suite des galeries (2 puzzles) | `village_medieval:montagne/galeries` |
+| `galeries_milieu.nbt` | arche au milieu, deux bouts vides (comme `galeries_1arche`, mais la suite va dans `galeries`) | `village_medieval:montagne/galeries` |
 
 Noms des puzzles : un bout **avec arche** (l'arche est collée au bord) a Nom `village_medieval:bout_arche` et Nom de la cible `village_medieval:bout_vide`.
 Un bout **vide** (de l'air avant l'arche) a Nom `village_medieval:bout_vide` et Nom de la cible `village_medieval:bout_arche`.
-Ainsi un bout avec arche ne se raccorde qu'à un bout vide, jamais arche-arche ni vide-vide. Se transforme en : `minecraft:air`.
+Ainsi un bout avec arche ne se raccorde qu'à un bout vide, jamais arche-arche ni vide-vide.
+Pour que l'écart entre deux arches reste de 7 partout : sur un bout avec arche, le centre de l'arche est à 1 bloc du bord ; sur un bout vide, à 5 blocs. Se transforme en : `minecraft:air`.
 Tout nouveau `galeries_xxx.nbt` rejoint tout seul la réserve `galeries` (poids dans `[montagne.poids]`).
 La fin d'une galerie s'arrête net contre la roche, sans bouchon.
 La montagne se forme autour des galeries : le terrain est remonté sur environ `relief_taille / 2` blocs autour d'elles

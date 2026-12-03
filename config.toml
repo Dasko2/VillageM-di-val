@@ -74,7 +74,8 @@ separation = 8
 # Chance de chaque galerie (1 si non indiqué)
 [montagne.poids]
 galeries_2arches = 4
-galeries_2arches_trou = 1
+galeries_2arches_trou = 2
+galeries_milieu = 2
 
 # ───────────── Tes autres structures ─────────────
 # Les fichiers .nbt vont dans nbt/structures/. Un bloc [[structure]] par fichier.
