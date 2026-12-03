@@ -33,7 +33,9 @@ Dossier `nbt/montagne/`, réglages dans `[montagne]` de `config.toml`. Test : `/
 | `carrefour.nbt` | 4 sorties | `.../galeries` (et `minecraft:empty` côté 1 arche) |
 | `galeries_2arches.nbt`, `galeries_2arches_trou.nbt` | suite des galeries (2 puzzles) | `village_medieval:montagne/galeries` |
 
-Partout : Nom = Nom de la cible = `village_medieval:galerie`, Se transforme en `minecraft:air`.
+Noms des puzzles : un bout **avec arche** (l'arche est collée au bord) a Nom `village_medieval:bout_arche` et Nom de la cible `village_medieval:bout_vide`.
+Un bout **vide** (de l'air avant l'arche) a Nom `village_medieval:bout_vide` et Nom de la cible `village_medieval:bout_arche`.
+Ainsi un bout avec arche ne se raccorde qu'à un bout vide, jamais arche-arche ni vide-vide. Se transforme en : `minecraft:air`.
 Tout nouveau `galeries_xxx.nbt` rejoint tout seul la réserve `galeries` (poids dans `[montagne.poids]`).
 La fin d'une galerie s'arrête net contre la roche, sans bouchon.
 
