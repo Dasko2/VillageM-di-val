@@ -22,6 +22,21 @@ Test dans le jeu : `/locate structure village_medieval:village`
 | `nbt/village/decorations/` | lampadaires, charrettes posées à part… |
 | `nbt/structures/` | structures indépendantes |
 
+## Galeries dans la montagne
+
+Dossier `nbt/montagne/`, réglages dans `[montagne]` de `config.toml`. Test : `/locate structure village_medieval:montagne`
+
+| Fichier | Rôle | Réserve cible de ses puzzles |
+|---|---|---|
+| `entree.nbt` | départ, 1 puzzle côté intérieur | `village_medieval:montagne/acces` |
+| `galeries_1arche.nbt` | relie l'entrée au carrefour (2 puzzles) | `village_medieval:montagne/carrefour` |
+| `carrefour.nbt` | 4 sorties | `.../galeries` (et `minecraft:empty` côté 1 arche) |
+| `galeries_2arches.nbt`, `galeries_2arches_trou.nbt` | suite des galeries (2 puzzles) | `village_medieval:montagne/galeries` |
+
+Partout : Nom = Nom de la cible = `village_medieval:galerie`, Se transforme en `minecraft:air`.
+Tout nouveau `galeries_xxx.nbt` rejoint tout seul la réserve `galeries` (poids dans `[montagne.poids]`).
+La fin d'une galerie s'arrête net contre la roche, sans bouchon.
+
 ## Blocs puzzle (jigsaw)
 
 Obtenir : `/give @s minecraft:jigsaw` et `/give @s minecraft:structure_block` (créatif, commandes activées).

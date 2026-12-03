@@ -14,6 +14,19 @@ NS = "village_medieval"
 ROOT = Path(__file__).parent
 POOLS = ["centre", "chemins", "fin_chemins", "batiments", "decorations"]
 
+# Galeries dans la montagne : réserve -> pièces (nbt/montagne/<pièce>.nbt)
+MONTAGNE_POOLS = {
+    "entree": ["entree"],
+    "acces": ["galeries_1arche"],
+    "carrefour": ["carrefour"],
+    "galeries": ["galeries_2arches", "galeries_2arches_trou"],
+}
+MONTAGNE_BIOMES = [
+    "minecraft:windswept_hills", "minecraft:windswept_gravelly_hills", "minecraft:windswept_forest",
+    "minecraft:stony_peaks", "minecraft:jagged_peaks", "minecraft:frozen_peaks",
+    "minecraft:grove", "minecraft:snowy_slopes",
+]
+
 # cible : (structure_set vanilla, tag has_structure, biomes par défaut)
 TARGETS = {
     "village_plains": ("villages", "village_plains", ["plains", "meadow"]),
@@ -132,17 +145,17 @@ def pool(name, elements, fallback="minecraft:empty"):
         {"fallback": fallback, "elements": elements})
 
 
-def structure(name, start_pool, size, biomes, reach=80):
+def structure(name, start_pool, size, biomes, reach=80, adaptation="beard_thin", sink=0):
     put(f"data/{NS}/tags/worldgen/biome/has/{name}.json", {"values": biomes})
     put(f"data/{NS}/worldgen/structure/{name}.json", {
         "type": "minecraft:jigsaw",
         "biomes": f"#{NS}:has/{name}",
         "step": "surface_structures",
         "spawn_overrides": {},
-        "terrain_adaptation": "beard_thin",
+        "terrain_adaptation": adaptation,
         "start_pool": start_pool,
         "size": size,
-        "start_height": {"absolute": 0},
+        "start_height": {"absolute": -sink},
         "project_start_to_heightmap": "WORLD_SURFACE_WG",
         "max_distance_from_center": reach,
         "use_expansion_hack": False,
@@ -222,6 +235,64 @@ def build_village(config):
     print("Village : " + ", ".join(f"{len(found[p])} {p}" for p in POOLS))
 
 
+def build_montagne(config):
+    cfg = config.get("montagne", {})
+    if not cfg.get("actif", True):
+        return
+    folder = ROOT / "nbt" / "montagne"
+    sources = {p.stem: p for p in sorted(folder.glob("*.nbt"))}
+    if "entree" not in sources:
+        print("Montagne ignorée : pas de nbt/montagne/entree.nbt")
+        return
+    weights = cfg.get("poids", {})
+    # Toute autre galerie « galeries_xxx.nbt » rejoint automatiquement la réserve des galeries
+    known = {stem for stems in MONTAGNE_POOLS.values() for stem in stems}
+    extra = [stem for stem in sources if stem.startswith("galeries_") and stem not in known]
+    for stem, source in sources.items():
+        add_template(source, f"montagne/{clean(stem)}")
+    for name, stems in MONTAGNE_POOLS.items():
+        stems = stems + (extra if name == "galeries" else [])
+        elements = []
+        for stem in stems:
+            if stem not in sources:
+                print(f"Attention : nbt/montagne/{stem}.nbt manque (réserve « {name} »)")
+                continue
+            weight = int(weights.get(stem, 1))
+            if not 1 <= weight <= 150:
+                fail(f"poids de « {stem} » : entre 1 et 150")
+            elements.append(element(f"{NS}:montagne/{clean(stem)}", "rigid", weight))
+        pool(f"montagne/{name}", elements)
+    for stem in sources:
+        if stem not in known and stem not in extra:
+            print(f"Attention : nbt/montagne/{stem}.nbt n'est dans aucune réserve")
+
+    size = cfg.get("taille", 8)
+    if not 1 <= size <= 20:
+        fail("[montagne] taille : entre 1 et 20")
+    reach = cfg.get("rayon", 80)
+    if not 16 <= reach <= 116:
+        fail("[montagne] rayon : entre 16 et 116")
+    sink = cfg.get("enfoncement", 2)
+    if not 0 <= sink <= 40:
+        fail("[montagne] enfoncement : entre 0 et 40")
+    spacing = cfg.get("espacement", 24)
+    separation = cfg.get("separation", 8)
+    if not 0 <= separation < spacing <= 4096:
+        fail("[montagne] il faut 0 <= separation < espacement")
+    biomes = cfg.get("biomes") or MONTAGNE_BIOMES
+    structure("montagne", f"{NS}:montagne/entree", size, biomes, reach, adaptation="none", sink=sink)
+    put(f"data/{NS}/worldgen/structure_set/montagne.json", {
+        "structures": [{"structure": f"{NS}:montagne", "weight": 1}],
+        "placement": {
+            "type": "minecraft:random_spread",
+            "salt": zlib.crc32(b"montagne") & 0x7FFFFFFF,
+            "spacing": spacing,
+            "separation": separation,
+        },
+    })
+    print("Montagne : " + ", ".join(sorted(sources)))
+
+
 def build_structures(config):
     used = set()
     for entry in config.get("structure", []):
@@ -230,7 +301,7 @@ def build_structures(config):
         if not source.is_file():
             fail(f"fichier introuvable : nbt/structures/{file}")
         name = clean(source.stem)
-        if name in used or name == "village":
+        if name in used or name in ("village", "montagne"):
             fail(f"nom de structure déjà pris : {name}")
         used.add(name)
         add_template(source, f"structures/{name}")
@@ -276,6 +347,7 @@ def main():
     loot.update(config.get("butin", {}))
     inhabited.update(config.get("village", {}).get("villageois", []))
     build_village(config)
+    build_montagne(config)
     build_structures(config)
     for key in sorted(set(loot) - used_loot):
         print(f"Attention : [butin.{key}] ne correspond à aucun .nbt utilisé")

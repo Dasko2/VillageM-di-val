@@ -1,6 +1,6 @@
 # ───────────── Le mod ─────────────
 [mod]
-version = "0.9.0"
+version = "0.10.0"
 
 # ───────────── Le village ─────────────
 # Les fichiers .nbt vont dans nbt/village/<dossier>/
@@ -47,6 +47,29 @@ te = 3
 virage_gauche = 3
 virage_droite = 3
 chemin_charette = 2   # rare, comme les bottes de foin
+
+# ───────────── Les galeries dans la montagne ─────────────
+# Les .nbt vont dans nbt/montagne/ (entree, galeries_1arche, carrefour, galeries_2arches, ...)
+[montagne]
+actif = true
+# Biomes de montagne où elles apparaissent. Vide = tous les biomes de montagne.
+biomes = ["minecraft:windswept_hills", "minecraft:windswept_gravelly_hills", "minecraft:windswept_forest",
+          "minecraft:stony_peaks", "minecraft:jagged_peaks", "minecraft:frozen_peaks",
+          "minecraft:grove", "minecraft:snowy_slopes"]
+# Longueur maximale de la suite de pièces (1 à 20)
+taille = 8
+# Distance maximale en blocs entre l'entrée et le bout des galeries (16 à 116)
+rayon = 80
+# De combien l'entrée est enfoncée sous la surface au point de départ (0 à 40)
+enfoncement = 2
+# Distance moyenne entre deux galeries, en chunks, et distance minimale (plus petite)
+espacement = 24
+separation = 8
+
+# Chance de chaque galerie (1 si non indiqué)
+[montagne.poids]
+galeries_2arches = 4
+galeries_2arches_trou = 1
 
 # ───────────── Tes autres structures ─────────────
 # Les fichiers .nbt vont dans nbt/structures/. Un bloc [[structure]] par fichier.
