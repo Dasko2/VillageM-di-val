@@ -22,9 +22,8 @@ MONTAGNE_POOLS = {
     "galeries": ["galeries_2arches", "galeries_2arches_trou"],
 }
 MONTAGNE_BIOMES = [
-    "minecraft:windswept_hills", "minecraft:windswept_gravelly_hills", "minecraft:windswept_forest",
-    "minecraft:stony_peaks", "minecraft:jagged_peaks", "minecraft:frozen_peaks",
-    "minecraft:grove", "minecraft:snowy_slopes",
+    "minecraft:plains", "minecraft:meadow", "minecraft:forest", "minecraft:taiga",
+    "minecraft:snowy_plains", "minecraft:savanna", "minecraft:windswept_hills",
 ]
 
 # cible : (structure_set vanilla, tag has_structure, biomes par défaut)
@@ -129,12 +128,13 @@ def add_loot_table(key, table):
     })
 
 
-def element(location, projection, weight):
+def element(location, projection, weight, extra=None):
     return {"weight": weight, "element": {
         "element_type": "minecraft:single_pool_element",
         "location": location,
         "projection": projection,
         "processors": "minecraft:empty",
+        **(extra or {}),
     }}
 
 
@@ -145,7 +145,7 @@ def pool(name, elements, fallback="minecraft:empty"):
         {"fallback": fallback, "elements": elements})
 
 
-def structure(name, start_pool, size, biomes, reach=80, adaptation="beard_thin", sink=0):
+def structure(name, start_pool, size, biomes, reach=80, adaptation="beard_thin", sink=0, extra=None):
     put(f"data/{NS}/tags/worldgen/biome/has/{name}.json", {"values": biomes})
     put(f"data/{NS}/worldgen/structure/{name}.json", {
         "type": "minecraft:jigsaw",
@@ -159,6 +159,7 @@ def structure(name, start_pool, size, biomes, reach=80, adaptation="beard_thin",
         "project_start_to_heightmap": "WORLD_SURFACE_WG",
         "max_distance_from_center": reach,
         "use_expansion_hack": False,
+        **(extra or {}),
     })
 
 
@@ -250,6 +251,20 @@ def build_montagne(config):
     extra = [stem for stem in sources if stem.startswith("galeries_") and stem not in known]
     for stem, source in sources.items():
         add_template(source, f"montagne/{clean(stem)}")
+    # Montagne qui se forme autour des galeries : le terrain est remonté (« bury ») sur
+    # une distance de kernel_size/2 blocs ; devant l'entrée il est creusé pour laisser le passage.
+    relief = cfg.get("relief_taille", 16)
+    softness = cfg.get("relief_douceur", 30)
+    if not (relief == 0 or 4 <= relief <= 40):
+        fail("[montagne] relief_taille : 0 (pas de montagne) ou entre 4 et 40")
+    if not 1 <= softness <= 200:
+        fail("[montagne] relief_douceur : entre 1 et 200")
+
+    def kernel(top):
+        return {"sunrise:enhanced_terrain_adaptation": {
+            "kernel_size": relief, "kernel_distance": softness,
+            "top": top, "bottom": "none", "rigid_junctions": True, "inflate": True}}
+
     for name, stems in MONTAGNE_POOLS.items():
         stems = stems + (extra if name == "galeries" else [])
         elements = []
@@ -260,7 +275,8 @@ def build_montagne(config):
             weight = int(weights.get(stem, 1))
             if not 1 <= weight <= 150:
                 fail(f"poids de « {stem} » : entre 1 et 150")
-            elements.append(element(f"{NS}:montagne/{clean(stem)}", "rigid", weight))
+            piece_kernel = kernel("carve") if (relief and stem == "entree") else None
+            elements.append(element(f"{NS}:montagne/{clean(stem)}", "rigid", weight, piece_kernel))
         pool(f"montagne/{name}", elements)
     for stem in sources:
         if stem not in known and stem not in extra:
@@ -272,7 +288,7 @@ def build_montagne(config):
     reach = cfg.get("rayon", 80)
     if not 16 <= reach <= 116:
         fail("[montagne] rayon : entre 16 et 116")
-    sink = cfg.get("enfoncement", 2)
+    sink = cfg.get("enfoncement", 0)
     if not 0 <= sink <= 40:
         fail("[montagne] enfoncement : entre 0 et 40")
     spacing = cfg.get("espacement", 24)
@@ -280,7 +296,8 @@ def build_montagne(config):
     if not 0 <= separation < spacing <= 4096:
         fail("[montagne] il faut 0 <= separation < espacement")
     biomes = cfg.get("biomes") or MONTAGNE_BIOMES
-    structure("montagne", f"{NS}:montagne/entree", size, biomes, reach, adaptation="none", sink=sink)
+    structure("montagne", f"{NS}:montagne/entree", size, biomes, reach, adaptation="none", sink=sink,
+              extra=kernel("bury") if relief else None)
     put(f"data/{NS}/worldgen/structure_set/montagne.json", {
         "structures": [{"structure": f"{NS}:montagne", "weight": 1}],
         "placement": {

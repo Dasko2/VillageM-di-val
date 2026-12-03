@@ -38,6 +38,10 @@ Un bout **vide** (de l'air avant l'arche) a Nom `village_medieval:bout_vide` et 
 Ainsi un bout avec arche ne se raccorde qu'à un bout vide, jamais arche-arche ni vide-vide. Se transforme en : `minecraft:air`.
 Tout nouveau `galeries_xxx.nbt` rejoint tout seul la réserve `galeries` (poids dans `[montagne.poids]`).
 La fin d'une galerie s'arrête net contre la roche, sans bouchon.
+La montagne se forme autour des galeries : le terrain est remonté sur environ `relief_taille / 2` blocs autour d'elles
+(`relief_taille = 0` : pas de montagne). Devant l'entrée, le terrain est creusé pour laisser le passage.
+Un nouveau biome n'est pas possible sans code : Sunrise ne place un biome de mod dans le monde que par du code,
+et le relief ne dépend jamais du biome.
 
 ## Blocs puzzle (jigsaw)
 
